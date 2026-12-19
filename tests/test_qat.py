@@ -15,3 +15,13 @@ def test_qat_identical(scheme):
     assert torch.equal(old_qat.fake_quant(w, scheme, 16), new_qat.fake_quant(w, scheme, 16))
     a, b = old_qat.to_qtensor(w, scheme, 16), new_qat.to_qtensor(w, scheme, 16)
     assert np.array_equal(a.codes, b.codes) and np.array_equal(a.scales, b.scales)
+
+
+@pytest.mark.parametrize("scheme", ["ternary", "int4", "int8"])
+def test_qat_export_survives_ccf1(scheme):
+    from compression_core.packing import ccf1
+    w = torch.tensor(np.random.default_rng(1).normal(size=(64, 16)).astype(np.float32))
+    q = new_qat.to_qtensor(w, scheme, 16)
+    back = ccf1.unpack(ccf1.pack({"w": q}))[0]["w"]
+    assert np.array_equal(back.codes, q.codes) and np.array_equal(back.scales, q.scales)
+    assert np.array_equal(back.dequant(), q.dequant())

@@ -8,10 +8,13 @@ evolution-core.
 |---|---|
 | `quantization` | `QTensor`; int8..int2, mid-rise, ternary (1.6 bits), binary; per-row/column or grouped fp16 scales; entropy bits |
 | `mixed_precision` | Importance-tiered precision per row: each tier any scheme, `keep` or `zero` |
-| `packing` | `ccf1` (current container: JSON header, SHA-256 of payload, 64-byte alignment, packed codes + fp16 scales, deterministic); legacy `nqc1` and `pcm1`; `container.load` reads all three, `container.convert` rewrites to CCF1 and refuses if contents would change; `leb128` |
+| `packing` | `ccf1` (current container: JSON header, SHA-256 of payload, 64-byte alignment, packed codes + fp16 scales, deterministic; the reader validates the whole structure before decoding and raises `FormatError`); legacy `nqc1` and `pcm1`; `container.load` reads all three, `container.convert` rewrites to CCF1 and refuses if contents would change; `leb128` |
 | `validation` | `roundtrip_exact`, `divergence` (whole-distribution KL/TV/top-1 per stratum, named outcome groups), `stratified_error` |
 | `calibration` | Reserved: extracted when a second lab needs sensitivity analysis |
 | `qat` | Straight-through fake quantisers that export exactly to `QTensor` (needs torch) |
+
+Status: 0.1.0 draft. Golden equivalence holds for the tested components, QAT included
+(torch 2.16, CPU). The real Stockfish-net round trip is a chess-lab gate, not tested here.
 
 ```bash
 pip install "compression-core @ git+https://github.com/GeneralKnowledge/compression-core@v0.1.0"
