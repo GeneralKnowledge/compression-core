@@ -17,7 +17,7 @@ check() {   # $1 = label, rest = pip install args
   (cd "$work" && "$work/venv/bin/python" "$here/examples/smoke.py")
   "$work/venv/bin/python" - <<'PY'
 import importlib.metadata as m, sys
-name = [d.metadata["Name"] for d in m.distributions() if d.metadata["Name"] in ("compression-core", "compression-core")][0]
+name = [d.metadata["Name"] for d in m.distributions() if d.metadata["Name"] in ("compression-core", "compression_core")][0]
 extra = sorted({d.metadata["Name"].lower() for d in m.distributions()} - {"pip", "setuptools", name})
 print(name, "installed with:", extra or "nothing else")
 assert "torch" not in extra
