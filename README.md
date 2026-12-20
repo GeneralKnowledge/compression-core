@@ -8,7 +8,7 @@ evolution-core.
 |---|---|
 | `quantization` | `QTensor`; int8..int2, mid-rise, ternary (1.6 bits), binary; per-row/column or grouped fp16 scales; entropy bits |
 | `mixed_precision` | Importance-tiered precision per row: each tier any scheme, `keep` or `zero` |
-| `packing` | `ccf1` (current container: JSON header, SHA-256 of payload, 64-byte alignment, packed codes + fp16 scales, deterministic; the reader validates the whole structure before decoding and raises `FormatError`); legacy `nqc1` and `pcm1`; `container.load` reads all three, `container.convert` rewrites to CCF1 and refuses if contents would change; `leb128` |
+| `packing` | `ccf1` (current container: JSON header, SHA-256 of payload, 64-byte alignment, packed codes + fp16 scales, deterministic; the reader validates the whole structure before decoding and raises `FormatError`); `nqd1` (deployment tier: fixed-stride 64-byte-aligned row tables in i16/i8/i4/t2 that a kernel gathers row by row, bit-exact decode rule `clamp(rint(f32(code) * f32(fp16 scale)))`); legacy `nqc1` and `pcm1`; `container.load` reads all three, `container.convert` rewrites to CCF1 and refuses if contents would change; `leb128` |
 | `validation` | `roundtrip_exact`, `divergence` (whole-distribution KL/TV/top-1 per stratum, named outcome groups), `stratified_error` |
 | `calibration` | Reserved: extracted when a second lab needs sensitivity analysis |
 | `qat` | Straight-through fake quantisers that export exactly to `QTensor` (needs torch) |
